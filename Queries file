@@ -1,0 +1,209 @@
+EXPERIMENT – 1
+(Basic Collection Creation & Dropping – Blogging Tracker)
+🔹 Aim
+To create and drop a collection.
+
+🔹 Queries (Paste in MongoDB Compass → MONGOSH)
+JavaScript
+
+use blogDB
+JavaScript
+
+db.createCollection("posts")
+🔹 O/P
+JavaScript
+
+{ ok: 1 }
+JavaScript
+
+show collections
+🔹 O/P
+JavaScript
+
+posts
+JavaScript
+
+db.posts.drop()
+🔹 O/P
+JavaScript
+
+true
+🔹 Result
+The collection posts was successfully created and deleted.
+
+ EXPERIMENT – 2
+(Collection with Required Fields & Data Types)
+🔹 Aim
+To enforce required fields.
+
+🔹 Query
+JavaScript
+
+db.createCollection("posts", {
+  validator: {
+    $jsonSchema: {
+      bsonType: "object",
+      required: ["title", "author", "content"],
+      properties: {
+        title: { bsonType: "string" },
+        author: { bsonType: "string" },
+        content: { bsonType: "string" },
+        likes: { bsonType: "int" }
+      }
+    }
+  }
+})
+🔹 Valid Insert
+JavaScript
+
+db.posts.insertOne({
+  title: "My First Blog",
+  author: "Revv",
+  content: "This is my blogging tracker project",
+  likes: 10
+})
+🔹 O/P
+JavaScript
+
+{ acknowledged: true, insertedId: ObjectId("...") }
+🔹 Invalid Insert
+JavaScript
+
+db.posts.insertOne({
+  title: "Second Blog",
+  content: "Missing author field"
+})
+🔹 O/P
+JavaScript
+
+MongoServerError: Document failed validation
+🔹 Result
+Validation ensures only correct blog data is inserted.
+
+ EXPERIMENT – 3
+(Advanced Validation – Enum, Pattern, Range)
+🔹 Aim
+To apply advanced validation rules.
+
+🔹 Query
+JavaScript
+
+db.createCollection("users", {
+  validator: {
+    $jsonSchema: {
+      bsonType: "object",
+      required: ["userId", "name", "email", "role"],
+      properties: {
+        userId: {
+          bsonType: "string",
+          pattern: "^USR[0-9]{3}$"
+        },
+        name: {
+          bsonType: "string",
+          minLength: 3
+        },
+        email: {
+          bsonType: "string"
+        },
+        role: {
+          enum: ["admin", "editor", "viewer"]
+        }
+      }
+    }
+  },
+  validationLevel: "strict",
+  validationAction: "error"
+})
+🔹 Valid Insert
+JavaScript
+
+db.users.insertOne({
+  userId: "USR101",
+  name: "Revathi",
+  email: "revv@gmail.com",
+  role: "admin"
+})
+🔹 O/P
+JavaScript
+
+{ acknowledged: true, insertedId: ObjectId("...") }
+🔹 Invalid Insert
+JavaScript
+
+db.users.insertOne({
+  userId: "101",
+  name: "A",
+  email: "abc",
+  role: "guest"
+})
+🔹 O/P
+JavaScript
+
+MongoServerError: Document failed validation
+🔹 Result
+Advanced validation restricts invalid user data.
+
+ EXPERIMENT – 4
+(Modify Validation on Existing Collection)
+🔹 Aim
+To add validation rules to an existing collection.
+
+🔹 Queries
+JavaScript
+
+db.createCollection("comments")
+JavaScript
+
+db.runCommand({
+  collMod: "comments",
+  validator: {
+    $jsonSchema: {
+      bsonType: "object",
+      required: ["commentId", "postId", "text"],
+      properties: {
+        commentId: {
+          bsonType: "string",
+          pattern: "^COM[0-9]{3}$"
+        },
+        postId: {
+          bsonType: "string"
+        },
+        text: {
+          bsonType: "string",
+          minLength: 5
+        }
+      }
+    }
+  },
+  validationLevel: "moderate"
+})
+🔹 O/P
+JavaScript
+
+{ ok: 1 }
+🔹 Result
+Validation rules were successfully added.
+
+ EXPERIMENT – 5
+(View Validation Rules)
+🔹 Aim
+To view schema validation.
+
+🔹 Query
+JavaScript
+
+db.getCollectionInfos({ name: "users" })
+🔹 O/P
+👉 Displays:
+
+required fields
+
+pattern
+
+enum rules
+
+validation settings
+
+🔹 Result
+Validation rules were successfully retrieved.
+
